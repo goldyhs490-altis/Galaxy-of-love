@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Wishing Star Card — Bhagyashri ji 🌠💖</title>
+<style>
+  /* ------------------------
+     1. Color Variables & Reset 
+     ------------------------ */
+  :root{
+    --bg1: #030428;
+    --bg2: #1a1140;
+    --accent: #ffd8e8;
+    --gold: #ffd07a;
+    --soft: rgba(255,255,255,0.85);
+  }
+  * { box-sizing: border-box; }
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+    color: white;
+    overflow:hidden;
+  }
+
+  /* ------------------------
+     2. Scene & Background
+     ------------------------ */
+  .scene {
+    width:100%;
+    height:100%;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    touch-action: manipulation;
+  }
+
+  /* Milky way / subtle band */
+  .milky {
+    position:absolute;
+    width:160%;
+    height:40%;
+    left:-30%;
+    top:6%;
+    background: radial-gradient(ellipse at 30% 40%, rgba(255,255,255,0.02), rgba(255,255,255,0.0) 25%),
+                linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.0));
+    transform: rotate(-8deg);
+    filter: blur(8px);
+    pointer-events:none;
+    mix-blend-mode:screen;
+  }
+
+  /* subtle moving clouds */
+  .clouds {
+    position:absolute;
+    top:10%;
+    left: -10%;
+    width:120%;
+    height:40%;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.01) 0 2px, rgba(255,255,255,0.00) 2px 8px);
+    opacity: 0.06;
+    filter: blur(12px);
+    pointer-events:none;
+    animation: cloudmove 36s linear infinite;
+  }
+  @keyframes cloudmove { from { transform: translateX(0) } to { transform: translateX(20%)} }
+
+  /* vignette */
+  .vignette{
+    position:absolute; inset:0;
+    pointer-events:none;
+    background: radial-gradient(1000px 600px at 50% 40%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.6) 100%);
+    mix-blend-mode:multiply;
+  }
+
+  /* stars container */
+  .sky {
+    position:absolute;
+    inset:0;
+    display:block;
+    pointer-events:auto;
+  }
+
+  /* generic small background twinkle stars */
+  .tiny {
+    position:absolute;
+    width:3px;height:3px;border-radius:50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.95), rgba(255,230,200,0.8));
+    opacity:0.8; filter: blur(0.6px);
+    pointer-events:none;
+  }
+
+  /* main interactive star */
+  .star {
+    position:absolute;
+    width:64px;
+    height:64px;
+    transform-origin:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    will-change: transform, opacity;
+    transition: transform .36s cubic-bezier(.2,.9,.2,1), box-shadow .36s;
+    filter: drop-shadow(0 6px 16px rgba(0,0,0,0.45));
+  }
+  .star .glyph{
+    font-size:28px;
+    transform: translateY(-4px);
+    text-shadow: 0 6px 18px rgba(255,220,200,0.06);
+  }
+  .star .glow {
+    position:absolute; inset: 0;
+    border-radius:50%;
+    background: radial-gradient(circle at 50% 40%, rgba(255,245,210,0.90), rgba(255,200,240,0.06) 40%, rgba(255,140,200,0.02) 70%, rgba(255,255,255,0) 80%);
+    filter: blur(10px);
+    opacity:0.55;
+    transition: opacity .36s, transform .36s;
+  }
+  .star .spark { position:absolute; width:6px;height:6px;border-radius:50%; background: radial-gradient(circle,#fff,#ffe9b3); box-shadow:0 0 10px rgba(255,220,150,0.9); opacity:0.9; }
+
+  .star.twinkle { transform: scale(1.18); }
+  .star.clicked { transform: scale(1.02); filter: drop-shadow(0 12px 30px rgba(255,200,160,0.18)); }
+
+  /* small label for last star */
+  .last-label {
+    position:absolute;
+    bottom:-28px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:13px;
+    color:var(--accent);
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    padding:6px 10px;
+    border-radius:10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    white-space:nowrap;
+    pointer-events:none;
+  }
+
+  /* central message box */
+  .messageBox {
+    position:absolute;
+    top: 72%;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(72%,860px);
+    padding:16px 18px;
+    background: linear-gradient(180deg, rgba(10,8,20,0.35), rgba(10,8,20,0.18));
+    border-radius:14px;
+    border: 1px solid rgba(255,255,255,0.04);
+    color:var(--accent);
+    font-size:20px;
+    text-align:center;
+    backdrop-filter: blur(6px) saturate(120%);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    opacity:0;
+    transition: opacity .5s, transform .5s;
+    pointer-events:none;
+  }
+
+  /* small counter */
+  .counter {
+    position:absolute;
+    left:16px;
+    bottom:14px;
+    color: rgba(255,255,255,0.6);
+    font-size:14px;
+  }
+
+  /* glitter overlay (final) */
+  .glitter {
+    position:absolute;
+    inset:0; pointer-events:none; overflow:hidden;
+    opacity:0; transition: opacity .8s;
+  }
+  .glitter canvas { width:100%; height:100%; display:block; }
+
+  /* final center text */
+  .final {
+    position:absolute;
+    left:50%; top:50%;
+    transform:translate(-50%,-50%) scale(.98);
+    text-align:center;
+    pointer-events:none;
+    opacity:0;
+    transition: opacity 1s, transform 1s;
+  }
+  .final h1 {
+    font-size:40px;
+    margin:0;
+    background: linear-gradient(90deg,#ffd1e8,#fff7c6);
+    -webkit-background-clip: text;
+    background-clip:text; color:transparent;
+    text-shadow: 0 10px 40px rgba(255,160,200,0.06);
+  }
+  .final p { color: rgba(255,230,230,0.9); margin-top:8px; font-size:16px; }
+
+  /* start overlay to enable audio */
+  .startOverlay {
+    position:absolute; inset:0; background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(6,3,20,0.6));
+    display:flex; align-items:center; justify-content:center; z-index:40;
+    /* Smooth fade for Start button overlay */
+    transition: opacity .6s ease; 
+  }
+  .startCard {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:26px 26px; border-radius:14px; text-align:center;
+    box-shadow:0 12px 50px rgba(0,0,0,0.6);
+    color:var(--accent);
+  }
+  .startCard h2 { margin:0 0 8px 0; font-size:20px; }
+  .startBtn {
+    margin-top:14px; padding:10px 18px; border-radius:12px; border:0;
+    background: linear-gradient(90deg,#ff9fbf,#ffd59b); color:#2b0b16; font-weight:700; cursor:pointer;
+    box-shadow: 0 8px 30px rgba(255,160,160,0.08);
+    font-size:15px;
+  }
+
+  /* responsiveness */
+  @media (max-width:720px){
+    .star { width:52px; height:52px; }
+    .star .glyph { font-size:20px; transform: translateY(-2px); }
+    .messageBox { top:75%; font-size:18px; padding:12px; }
+    .final h1 { font-size:28px; }
+  }
+
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+
+  <div class="milky" aria-hidden="true"></div>
+  <div class="clouds" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="sky" id="sky" aria-hidden="false"></div>
+
+  <div id="tinyStars"></div>
+
+  <div class="messageBox" id="messageBox" role="status" aria-live="polite"></div>
+  <div class="counter" id="counter">Stars lit: 0 / 10</div>
+
+  <div class="glitter" id="glitterLayer" aria-hidden="true">
+    <canvas id="glitterCanvas"></canvas>
+  </div>
+
+  <div class="final" id="finalBlock" aria-hidden="true">
+    <h1 id="finalTitle">Good Night, My Universe — Bhagyashri ji 💖</h1>
+    <p>All my wishes tonight were for you. Sleep peacefully, my shining star ✨</p>
+  </div>
+    
+  <audio id="backgroundMusic" src="Marilag.mp3" loop preload="auto" style="display:none;"></audio>
+
+  <div class="startOverlay" id="startOverlay" aria-hidden="false">
+    <div class="startCard">
+      <h2>Wishing Star Card</h2>
+      <div>Click <strong>Start</strong> to awaken the sky and enable soft music. Then tap any star to reveal a wish.</div>
+      <button class="startBtn" id="startBtn">Start</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ------------------------
+   Setup: messages, positions
+   ------------------------ */
+const messages = [
+  "May your dreams be peaceful like moonlight.",
+  "May your smile stay forever.",
+  "May your heart always shine with joy.",
+  "May every star watch over your sleep.",
+  "May love guide you through every night.",
+  "May every dream bring you closer to happiness.",
+  "May the night hug you gently and softly.",
+  "May my love always find you, wherever you are.",
+  "May you wake with a heart full of sunshine.",
+  "Touch me last ✨"
+];
+
+const starCount = 10;
+const clicked = Array(starCount).fill(false);
+let clickedCount = 0;
+let finalTriggered = false;
+
+/* DOM refs */
+const sky = document.getElementById('sky');
+const messageBox = document.getElementById('messageBox');
+const counter = document.getElementById('counter');
+const glitterLayer = document.getElementById('glitterLayer');
+const glitterCanvas = document.getElementById('glitterCanvas');
+const finalBlock = document.getElementById('finalBlock');
+const startOverlay = document.getElementById('startOverlay');
+const startBtn = document.getElementById('startBtn');
+const bgMusic = document.getElementById('backgroundMusic'); // NEW: Music Element Ref
+
+/* positions for stars (relative percentages) - balanced spread */
+const positions = [
+  {x:18, y:18},{x:34,y:12},{x:52,y:16},{x:70,y:10},{x:86,y:20},
+  {x:16,y:36},{x:36,y:34},{x:54,y:40},{x:74,y:34},{x:88,y:40}
+];
+
+/* create some tiny background stars */
+(function makeTiny(){
+  const tinyRoot = document.getElementById('tinyStars');
+  for(let i=0;i<60;i++){
+    const el = document.createElement('div');
+    el.className = 'tiny';
+    el.style.left = Math.random()*100 + '%';
+    el.style.top = Math.random()*60 + '%';
+    const size = 1 + Math.random()*2.5;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.opacity = 0.6 + Math.random()*0.6;
+    el.style.transform = 'translate(-50%,-50%)';
+    tinyRoot.appendChild(el);
+  }
+})();
+
+/* ------------------------
+   Audio Functions (UPDATED FOR MP3)
+   ------------------------ */
+
+// REMOVED: initAudio(), playChime(), playFinalSwell() as they used Web Audio API which is complex for simple MP3.
+
+/* NEW: Function to play the background song */
+function playSong(){
+    // Volume ko kam rakhte hain taaki message sunai de
+    bgMusic.volume = 0.4; 
+    bgMusic.play().catch(e => console.warn("Music playback failed:", e));
+}
+
+
+/* create star elements */
+const stars = [];
+for(let i=0;i<starCount;i++){
+  const el = document.createElement('div');
+  el.className = 'star';
+  el.style.left = positions[i].x + '%';
+  el.style.top = positions[i].y + '%';
+  el.dataset.index = i;
+  // inner glow & glyph
+  const glow = document.createElement('div'); glow.className = 'glow';
+  const glyph = document.createElement('div'); glyph.className = 'glyph'; glyph.innerText = '★';
+  el.appendChild(glow);
+  el.appendChild(glyph);
+
+  // if last one, add label under
+  if(i === starCount - 1){
+    const label = document.createElement('div');
+    label.className = 'last-label';
+    label.innerText = 'Touch me last ✨';
+    el.appendChild(label);
+  }
+  sky.appendChild(el);
+  stars.push(el);
+
+  /* initial gentle twinkle animation (randomized) */
+  setTimeout(()=> {
+    twinkle(el);
+    // repeat twinkle at random intervals
+    setInterval(()=> twinkle(el), 3000 + Math.random()*4000);
+  }, Math.random()*900);
+}
+
+/* twinkle small scale animation */
+function twinkle(el){
+  el.classList.add('twinkle');
+  setTimeout(()=> el.classList.remove('twinkle'), 420);
+}
+
+/* spawn sparkle particles near star clicked */
+function spawnParticles(x,y, color='#ffd9b3', count=18){
+  const root = document.createElement('div');
+  root.style.position='absolute';
+  root.style.left = x + 'px';
+  root.style.top = y + 'px';
+  root.style.pointerEvents='none';
+  root.style.width = '1px'; root.style.height='1px';
+  document.body.appendChild(root);
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.style.position='absolute';
+    p.style.left='0'; p.style.top='0';
+    const size = 6 + Math.random()*8;
+    p.style.width = size + 'px'; p.style.height = size + 'px';
+    p.style.borderRadius = '50%';
+    p.style.background = color;
+    p.style.opacity = 0.95;
+    p.style.transform = 'translate(-50%,-50%) scale(0.8)';
+    p.style.boxShadow = '0 0 12px rgba(255,200,150,0.9)';
+    root.appendChild(p);
+    const angle = Math.random()*Math.PI*2;
+    const dist = 40 + Math.random()*120;
+    const dx = Math.cos(angle)*dist;
+    const dy = Math.sin(angle)*dist * 0.6 - (20 + Math.random()*20);
+    p.animate([
+      { transform: 'translate(-50%,-50%) scale(0.8)', opacity:1 },
+      { transform: `translate(${dx}px, ${dy}px)`, opacity:0.0 }
+    ], {
+      duration: 900 + Math.random()*700,
+      easing: 'cubic-bezier(.2,.9,.2,1)'
+    });
+    setTimeout(()=> p.remove(), 1600);
+  }
+  setTimeout(()=> root.remove(), 2000);
+}
+
+/* central message show (stays until next) */
+function showMessage(text){
+  messageBox.innerText = text;
+  messageBox.style.opacity = 1;
+  messageBox.style.transform = 'translateX(-50%) translateY(0)';
+}
+
+/* handle click on stars */
+function onStarClick(ev){
+  const el = ev.currentTarget;
+  const idx = parseInt(el.dataset.index,10);
+  if(clicked[idx]) return; // already done
+  clicked[idx] = true;
+  clickedCount++;
+  el.classList.add('clicked');
+
+  // visual: enlarge briefly
+  el.style.transition = 'transform .22s cubic-bezier(.2,.9,.2,1)';
+  el.style.transform = 'scale(1.08)';
+
+  // compute click position for particles
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+
+  // spawn sparkle 
+  spawnParticles(cx, cy);
+  // playChime(idx); // Chime removed for simplicity with MP3
+
+  // reveal message (stay until next)
+  showMessage(messages[idx]);
+  counter.innerText = `Stars lit: ${clickedCount} / ${starCount}`;
+
+  // if it's the last special star (index starCount-1)
+  if(idx === starCount - 1){
+    // wait a small moment and trigger finale
+    setTimeout(()=> triggerFinale(), 600);
+  }
+}
+
+/* attach listeners */
+stars.forEach(s=> s.addEventListener('click', onStarClick));
+stars.forEach(s=> s.addEventListener('touchstart', (e)=>{
+  // ensure touch triggers click path
+  e.preventDefault();
+  onStarClick({ currentTarget: s });
+}, {passive:false}));
+
+/* Finale: glitter + big text + music swell */
+function triggerFinale(){
+  if(finalTriggered) return;
+  finalTriggered = true;
+
+  // visually: make all stars twinkle & glow bright
+  stars.forEach((s,i)=>{
+    s.style.transition = 'transform 500ms';
+    s.style.transform = 'scale(1.24)';
+    s.querySelector('.glow').style.opacity = 0.95;
+    setTimeout(()=>{ s.style.transform = ''; }, 900 + i*30);
+  });
+
+  // start glitter canvas animation + show final text
+  startGlitter();
+  // playFinalSwell(); // Swell removed for simplicity with MP3
+
+  // fade in final message & hide messageBox
+  messageBox.style.opacity = 0;
+  setTimeout(()=> {
+    finalBlock.style.opacity = 1; finalBlock.style.transform = 'translate(-50%,-50%) scale(1)';
+    glitterLayer.style.opacity = 1;
+  }, 700);
+
+  // gentle star trails + tiny confetti sparks across screen
+  createStarTrails();
+}
+
+/* Glitter particle system on canvas (Fixed: removed timeout) */
+function startGlitter(){
+  const canvas = glitterCanvas;
+  const ctx = canvas.getContext('2d');
+  function resize(){
+    canvas.width = window.innerWidth * devicePixelRatio;
+    canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const particles = [];
+  for(let i=0;i<140;i++){
+    particles.push({
+      x: Math.random()*window.innerWidth,
+      y: Math.random()*window.innerHeight,
+      vx: (Math.random()-0.5)*0.6,
+      vy: -0.4 - Math.random()*1.2,
+      size: 2 + Math.random()*6,
+      life: 1 + Math.random()*2,
+      color: (Math.random()>0.5) ? 'rgba(255,220,180,' : 'rgba(255,200,255,',
+      t: Math.random()*1000
+    });
+  }
+
+  let last = performance.now();
+  let raf;
+  function loop(now){
+    const dt = (now - last)/1000; last = now;
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+    particles.forEach(p=>{
+      p.t += dt;
+      p.x += p.vx * 50 * dt;
+      p.y += p.vy * 60 * dt;
+      p.life -= dt*0.1;
+      // wrap horizontally
+      if(p.x < -20) p.x = window.innerWidth+20;
+      if(p.x > window.innerWidth+20) p.x = -20;
+      // recycle
+      if(p.y < -40 || p.life <= 0){
+        p.x = Math.random()*window.innerWidth;
+        p.y = window.innerHeight + Math.random()*60;
+        p.vx = (Math.random()-0.5)*0.6;
+        p.vy = -0.4 - Math.random()*1.2;
+        p.size = 2 + Math.random()*6;
+        p.life = 1 + Math.random()*2;
+      }
+      const alpha = Math.max(0, Math.min(1, p.life));
+      // draw
+      ctx.beginPath();
+      const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size*2);
+      grd.addColorStop(0, p.color + (0.9*alpha) + ')');
+      grd.addColorStop(1, p.color + (0.02*alpha) + ')');
+      ctx.fillStyle = grd;
+      ctx.fillRect(p.x - p.size, p.y - p.size, p.size*2, p.size*2);
+    });
+
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+/* star trails: animate small arcs across screen */
+function createStarTrails(){
+  for(let i=0;i<10;i++){
+    const el = document.createElement('div');
+    el.style.position='absolute';
+    el.style.width='6px'; el.style.height='6px'; el.style.borderRadius='50%';
+    el.style.left = Math.random()*100 + '%';
+    el.style.top = (40 + Math.random()*40) + '%';
+    el.style.background = 'linear-gradient(90deg,#fff,#ffd9b3)';
+    el.style.boxShadow = '0 0 12px rgba(255,220,150,0.9)';
+    el.style.pointerEvents='none';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    const dx = (Math.random()*60 - 30);
+    const dy = -(100 + Math.random()*120);
+    el.animate([
+      { transform: 'translate(0,0)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }
+    ], { duration: 1200 + Math.random()*900, easing:'cubic-bezier(.2,.9,.2,1)'});
+    setTimeout(()=> el.remove(), 2200);
+  }
+}
+
+/* Start button - enable audio and fade overlay (UPDATED) */
+startBtn.addEventListener('click', async ()=>{
+  // 1. Play Song
+  playSong();
+  
+  // 2. Fade out overlay smoothly
+  startOverlay.style.opacity = 0;
+  
+  // 3. Remove overlay after transition ends
+  setTimeout(()=> startOverlay.style.display = 'none', 700);
+});
+
+/* also respond to first tap anywhere to remove overlay on mobile */
+document.addEventListener('touchstart', function temp(){
+  // nothing needed here as we rely on the Start button for UX
+}, { once:true });
+
+/* Accessibility: keyboard navigation to stars (tab order) */
+stars.forEach(s => {
+  s.setAttribute('tabindex', '0');
+  s.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.click(); }
+  });
+});
+
+/* initial message prompt shown faintly */
+setTimeout(()=> {
+  showMessage('Tap any star to reveal a wish for you, Bhagyashri ji ✨');
+  messageBox.style.opacity = 0.95;
+}, 700);
+
+/* small resize handling */
+window.addEventListener('resize', ()=> {
+  // nothing heavy for now
+});
+
+</script>
+</body>
+</html>
